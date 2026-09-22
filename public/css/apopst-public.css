@@ -1,0 +1,29 @@
+/* AP One-Place Studies - public output. Deliberately light-touch: inherits the
+   theme's typography and colours; only structure is styled. */
+
+.apopst-study-facts { font-style: italic; }
+
+.apopst-inventory,
+.apopst-index { width: 100%; border-collapse: collapse; margin: 1em 0; }
+.apopst-inventory th,
+.apopst-inventory td,
+.apopst-index th,
+.apopst-index td { padding: 0.4em 0.6em; text-align: left; border-bottom: 1px solid rgba(0, 0, 0, 0.12); }
+.apopst-num { text-align: right; }
+
+.apopst-index-filters { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 1em 0; }
+.apopst-index-filters .apopst-year { width: 6em; }
+
+.apopst-pagination { margin: 1em 0; }
+.apopst-pagination a,
+.apopst-page-current { display: inline-block; padding: 0.2em 0.6em; }
+.apopst-page-current { font-weight: 700; }
+
+.apopst-surname-list { columns: 3 14em; list-style: none; margin: 1em 0; padding: 0; }
+.apopst-surname-list li { break-inside: avoid; padding: 0.15em 0; }
+.apopst-count { opacity: 0.7; font-size: 0.9em; }
+
+.apopst-place-tree { list-style: none; padding-left: 1.2em; }
+.apopst-place-type { opacity: 0.7; font-size: 0.85em; }
+
+.apopst-map-image { max-width: 100%; height: auto; }

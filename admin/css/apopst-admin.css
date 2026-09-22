@@ -1,0 +1,163 @@
+/**
+ * AP One-Place Studies - admin styles.
+ */
+
+.apopst-wrap .apopst-table {
+	margin-top: 12px;
+	max-width: 1100px;
+}
+
+.apopst-badge {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.apopst-badge-variant {
+	background: #e6f2ea;
+	color: #1a7a3c;
+}
+
+.apopst-badge-deviant {
+	background: #f3e9d9;
+	color: #8a6116;
+}
+
+.apopst-delete-link {
+	color: #b32d2e;
+}
+
+/* Occurrence entry grid */
+.apopst-occ-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(180px, 320px));
+	gap: 4px 16px;
+	max-width: 1300px;
+}
+
+.apopst-occ-grid .apopst-field {
+	margin: 6px 0;
+}
+
+.apopst-occ-grid .apopst-w2 {
+	grid-column: span 2;
+}
+
+.apopst-occ-grid label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 2px;
+}
+
+.apopst-occ-grid input[type="text"],
+.apopst-occ-grid input[type="search"],
+.apopst-occ-grid select {
+	width: 100%;
+}
+
+.apopst-occ-grid .description {
+	display: block;
+	font-size: 12px;
+	color: #646970;
+}
+
+@media (max-width: 1100px) {
+	.apopst-occ-grid {
+		grid-template-columns: repeat(2, minmax(180px, 1fr));
+	}
+}
+
+.apopst-filters {
+	margin: 8px 0 12px;
+}
+
+.apopst-count {
+	font-size: 14px;
+	color: #646970;
+	font-weight: 400;
+}
+
+.apopst-row-actions {
+	white-space: nowrap;
+}
+
+/* Distribution matrix */
+.apopst-dist-scroll {
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+.apopst-dist-table .apopst-num {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.apopst-dist-table .apopst-zero {
+	color: #c3c4c7;
+}
+
+.apopst-dist-other td {
+	border-top: 2px solid #c3c4c7;
+}
+
+.apopst-map-table select {
+	min-width: 220px;
+}
+
+.apopst-samples {
+	color: #646970;
+	font-size: 12px;
+}
+
+/* Choropleth (shared classes with the public stylesheet) */
+.apopst-choropleth {
+	max-width: 560px;
+}
+
+.apopst-choropleth svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.apopst-map-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin: 8px 0 2px;
+	font-size: 12px;
+}
+
+.apopst-map-key {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.apopst-map-swatch {
+	width: 14px;
+	height: 14px;
+	display: inline-block;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-radius: 2px;
+}
+
+.apopst-map-note {
+	font-size: 12px;
+	color: #646970;
+	margin: 4px 0 0;
+}
+
+.apopst-map-credit {
+	font-size: 11px;
+	opacity: 0.7;
+	margin: 4px 0 0;
+}
+
+.apopst-subviews {
+	margin: 12px 0 4px;
+}
