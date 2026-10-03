@@ -4,7 +4,7 @@ Tags: genealogy, family history, one place study, local history, parish records
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0
+Stable tag: 1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,7 +64,7 @@ AP One-Place Studies is one of a small family of AncestorPress tools for publish
 This plugin bundles the following open-source libraries. All are GPL-compatible.
 
 * [php-gedcom](https://github.com/mrkrstphr/php-gedcom) by Kristopher Wilson - MIT licence. A namespaced GEDCOM library bundled with the shared AncestorPress core, used by the suite's GEDCOM services.
-* [Freemius WordPress SDK](https://github.com/Freemius/wordpress-sdk) by Freemius - MIT licence. Used for licence management on the Pro plan.
+* [Freemius WordPress SDK](https://github.com/Freemius/wordpress-sdk) by Freemius - GPLv3. Used for licence management on the Pro plan.
 
 = Privacy and data =
 
@@ -109,7 +109,42 @@ No. Each AncestorPress plugin is fully standalone. If you also run AP Family Tre
 
 Every public page applies a living-person cutoff (default 100 years, configurable). Records inside the window, records marked private and records with no readable date are all kept off public pages - the rule fails closed.
 
+== External services ==
+
+= Freemius =
+
+Purpose: optional account connection, licence administration, checkout for the Pro edition and usage diagnostics, provided by Freemius, Inc. This free package is updated from WordPress.org.
+
+When: only if you opt in, connect or manage an account or licence, use checkout, or consent to diagnostics. If you skip the opt-in, everything in the free edition still works.
+
+Data: the site address, the administrator email you provide, plugin and WordPress versions and licence identifiers; usage diagnostics only with consent. Your study data is never sent.
+
+Terms: https://freemius.com/terms/
+Privacy: https://freemius.com/privacy/
+
+= AncestorPress Support Service =
+
+Purpose: the optional Help assistant, the AncestorPress Support Copilot, answers questions about using the plugin. Where an AI provider is connected in WordPress (Settings > Connectors), that provider answers first, at your own cost, and the [AncestorPress Support Service](https://bwtlsupport.com/), provided by Black and White Trading Ltd, supplies the matching documentation; if that provider cannot answer and the site is connected to the service, the assistant automatically falls back to the service. Where none is connected, the service answers a few questions a month itself, free. The assistant is read-only.
+
+When: nothing is sent until an administrator opens the assistant and accepts its privacy notice. The acceptance is recorded with who gave it and when, and can be withdrawn on the Support screen.
+
+Answered by your own AI provider: your question and chat history go only to that provider. The service is asked only for documentation, and receives the site address, the plugin and its version, the admin screen, and any Freemius installation ID or support token - never your question.
+
+Answered by the service (no AI provider connected, or your AI provider's answer failed - in either case only when the site is connected through the Freemius opt-in or a support token on the Support screen): the question and up to 20 recent chat messages; the site address and any Freemius installation ID or support token, to authorise the request; this plugin's version, the versions of other active plugins whose folders begin "ap-" or "ancp-", the admin screen, and your database version, the core library version, and how many studies you have - never their contents. Your study data is never sent: no place, record, surname, person or source leaves your site, only the counts. The free plan answers a limited number of questions a month.
+
+Tickets: with a licence or support token, only when you open the ticket form and click "Create ticket" does the plugin also send the conversation, the details above, the question category, the contact email you enter (pre-filled with your WordPress account email) and the first and last name from your WordPress profile; these are kept as a support ticket. On the free plan no ticket form is offered, so none of this is sent, and help from a person is on the WordPress.org support forum.
+
+Retention: questions are not stored, and the conversation stays in your browser until you leave the page. Authorisation checks are cached for up to 12 hours; rate-limit and free-plan counters are kept against a hash of your host name (monthly counts for about 40 days); daily usage counters with no site identifier are kept for up to 180 days. Please do not paste details of living people into a question.
+
+Terms: https://ancestorpress.com/terms/
+Privacy: https://ancestorpress.com/privacy-policy/
+
 == Changelog ==
+
+= 1.1 =
+* New: an optional Help assistant, the AncestorPress Support Copilot, answers questions about using the plugin - on your own AI provider where one is connected in WordPress (Settings > Connectors), at your own cost, otherwise through the AncestorPress Support Service, which answers a few questions a month free. Nothing is sent until an administrator opens it and accepts its privacy notice. See External services for exactly what is sent in each case.
+* Fixed: GEDCOM export left out every person marked private - all of them on a site where new imports are set to private. Private people are now included, marked as private in the file.
+* The shared AncestorPress core is updated; other AncestorPress plugins on the same site use the newest copy installed.
 
 = 1.0 =
 * First release.

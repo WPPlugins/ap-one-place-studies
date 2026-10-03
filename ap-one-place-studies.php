@@ -9,9 +9,9 @@
  *
  * @wordpress-plugin
  * Plugin Name:       AP One-Place Studies
- * Plugin URI:        https://ancestorpress.com/one-place-studies/
+ * Plugin URI:        https://ancestorpress.com/ap-one-place-studies-wordpress-plugin/
  * Description:       Publish, analyse and preserve your one-place study on your own WordPress site: a searchable occurrence index, place and household pages, CSV import and full export - your data in your own database.
- * Version:           1.0
+ * Version:           1.1
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            AncestorPress
@@ -29,7 +29,7 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Current plugin version.
  */
-define( 'APOPST_VERSION', '1.0' );
+define( 'APOPST_VERSION', '1.1' );
 /**
  * Plugin directory path and URL constants.
  */
@@ -243,6 +243,11 @@ register_deactivation_hook( __FILE__, 'apopst_deactivate' );
 // ── Load and run the plugin ───────────────────────────────────────────────────
 require_once APOPST_PATH . 'includes/class-apopst.php';
 require_once APOPST_PATH . 'includes/class-apopst-activator.php';
+// The AncestorPress Support Copilot (the shared BWD module, vendored in
+// includes/support-copilot/), in both editions, required here at file scope so it
+// takes part in the module's newest-wins negotiation at plugins_loaded.
+require_once APOPST_PATH . 'includes/class-apopst-support-copilot-boot.php';
+APOPST_Support_Copilot_Boot::register();
 /**
  * Run database table creation/update check on every admin load.
  *
