@@ -11,7 +11,7 @@
  * Plugin Name:       AP One-Place Studies
  * Plugin URI:        https://ancestorpress.com/ap-one-place-studies-wordpress-plugin/
  * Description:       Publish, analyse and preserve your one-place study on your own WordPress site: a searchable occurrence index, place and household pages, CSV import and full export - your data in your own database.
- * Version:           1.1
+ * Version:           1.1.1
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            AncestorPress
@@ -29,7 +29,7 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Current plugin version.
  */
-define( 'APOPST_VERSION', '1.1' );
+define( 'APOPST_VERSION', '1.1.1' );
 /**
  * Plugin directory path and URL constants.
  */
@@ -128,7 +128,8 @@ if ( function_exists( 'apopst_fs' ) ) {
                     'is_org_compliant' => true,
                     'menu'             => array(
                         'slug'    => 'apopst',
-                        'support' => false,
+                        'support' => true,
+                        'contact' => false,
                     ),
                     'is_live'          => true,
                 ) );
@@ -137,6 +138,13 @@ if ( function_exists( 'apopst_fs' ) ) {
         }
 
         apopst_fs();
+        // The SDK hardcodes the Support Forum link to WordPress.org and
+        // never reads the plan's support fields, so route it here.
+        apopst_fs()->add_filter( 'support_forum_url', function ( $url ) {
+            // Paying customers get the support desk; everyone else gets
+            // the WordPress.org forum URL this filter is handed by default.
+            return ( apopst_fs()->is_paying() ? 'https://bwtlsupport.com/ancestorpress-one-place-studies/' : $url );
+        } );
         do_action( 'apopst_fs_loaded' );
     }
     /**

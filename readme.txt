@@ -4,7 +4,7 @@ Tags: genealogy, family history, one place study, local history, parish records
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,10 @@ Terms: https://ancestorpress.com/terms/
 Privacy: https://ancestorpress.com/privacy-policy/
 
 == Changelog ==
+
+= 1.1.1 =
+* Updated Freemius SDK to the latest version.
+* Changed: the plugin menu now shows a Support link instead of the Contact Us form. Pro customers are taken to the AncestorPress support desk; free users are taken to the plugin's WordPress.org support forum.
 
 = 1.1 =
 * New: an optional Help assistant, the AncestorPress Support Copilot, answers questions about using the plugin - on your own AI provider where one is connected in WordPress (Settings > Connectors), at your own cost, otherwise through the AncestorPress Support Service, which answers a few questions a month free. Nothing is sent until an administrator opens it and accepts its privacy notice. See External services for exactly what is sent in each case.
