@@ -1,10 +1,10 @@
-=== AP One-Place Studies ===
+=== AP One-Place Studies – Parish & Village Record Studies ===
 Contributors: ancestorpress
-Tags: genealogy, family history, one place study, local history, parish records
+Tags: genealogy, family history, family tree, one place study, parish records
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,9 @@ Terms: https://ancestorpress.com/terms/
 Privacy: https://ancestorpress.com/privacy-policy/
 
 == Changelog ==
+
+= 1.1.2 =
+* Housekeeping: tidied the notes bundled with the Freemius SDK. No change to how the plugin works.
 
 = 1.1.1 =
 * Updated Freemius SDK to the latest version.

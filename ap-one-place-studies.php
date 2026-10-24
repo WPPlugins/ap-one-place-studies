@@ -11,7 +11,7 @@
  * Plugin Name:       AP One-Place Studies
  * Plugin URI:        https://ancestorpress.com/ap-one-place-studies-wordpress-plugin/
  * Description:       Publish, analyse and preserve your one-place study on your own WordPress site: a searchable occurrence index, place and household pages, CSV import and full export - your data in your own database.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            AncestorPress
@@ -29,7 +29,7 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Current plugin version.
  */
-define( 'APOPST_VERSION', '1.1.1' );
+define( 'APOPST_VERSION', '1.1.2' );
 /**
  * Plugin directory path and URL constants.
  */
