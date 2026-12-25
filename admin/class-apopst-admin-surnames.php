@@ -125,8 +125,34 @@ class APOPST_Admin_Surnames {
 			: array();
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-		if ( ! $study || empty( $spellings ) ) {
-			return 'error';
+		$result = self::group_spellings( $tag, $spellings, $study );
+		return is_wp_error( $result ) ? 'error' : $result;
+	}
+
+	/**
+	 * Group (or ungroup) a set of surname spellings under one tag. THE
+	 * single write path for spelling grouping, shared with the Pro MCP write
+	 * abilities.
+	 *
+	 * An empty tag ungroups the spellings given. Every matching record in
+	 * the study is rewritten, private rows included, because grouping is a
+	 * filing decision about the index rather than a published view.
+	 *
+	 * @since  1.2
+	 * @param  string      $tag       Group tag, or '' to ungroup.
+	 * @param  array       $spellings Surname spellings to file under it.
+	 * @param  object|null $study     Study row.
+	 * @return string|WP_Error Redirect msg key, or the reason it failed.
+	 */
+	public static function group_spellings( $tag, $spellings, $study ) {
+		$tag       = substr( sanitize_text_field( (string) $tag ), 0, 50 );
+		$spellings = array_filter( array_map( 'sanitize_text_field', (array) $spellings ) );
+
+		if ( ! $study || empty( $study->gedcom ) ) {
+			return new WP_Error( 'apopst_no_study', __( 'This site has no one-place study yet.', 'ap-one-place-studies' ) );
+		}
+		if ( empty( $spellings ) ) {
+			return new WP_Error( 'apopst_no_spellings', __( 'Name at least one spelling to group.', 'ap-one-place-studies' ) );
 		}
 
 		foreach ( $spellings as $spelling ) {

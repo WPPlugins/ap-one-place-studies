@@ -295,41 +295,83 @@ class APOPST_Admin_Places {
 	// ── Handlers (called from APOPST_Admin-registered admin-post actions) ──────
 
 	/**
-	 * Add a place, or save an existing place's meta.
+	 * Read the posted form and hand it to the single save path.
+	 *
+	 * Request handling only; every rule about a valid place lives in
+	 * save_place(), which the Pro MCP write abilities also call.
 	 *
 	 * @return string Redirect msg key.
 	 */
 	public static function handle_save() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- capability + nonce verified by the calling admin-post handler.
 		$study_id = isset( $_POST['study_id'] ) ? absint( $_POST['study_id'] ) : 0;
-		$study    = $study_id ? APOPST_Studies_Table::get( $study_id ) : null;
-		if ( ! $study ) {
-			return 'error';
+		$input    = array( 'place_id' => isset( $_POST['place_id'] ) ? absint( $_POST['place_id'] ) : 0 );
+
+		if ( isset( $_POST['place'] ) ) {
+			$input['place'] = sanitize_text_field( wp_unslash( $_POST['place'] ) );
 		}
-
-		$place_id = isset( $_POST['place_id'] ) ? absint( $_POST['place_id'] ) : 0;
-
-		$meta = array();
 		if ( isset( $_POST['place_type'] ) ) {
-			$meta['place_type'] = sanitize_key( wp_unslash( $_POST['place_type'] ) );
+			$input['place_type'] = sanitize_key( wp_unslash( $_POST['place_type'] ) );
 		}
 		if ( isset( $_POST['parent_id'] ) ) {
-			$meta['parent_id'] = absint( $_POST['parent_id'] );
+			$input['parent_id'] = absint( $_POST['parent_id'] );
 		}
 		if ( isset( $_POST['boundary_notes'] ) ) {
-			$meta['boundary_notes'] = sanitize_textarea_field( wp_unslash( $_POST['boundary_notes'] ) );
+			$input['boundary_notes'] = sanitize_textarea_field( wp_unslash( $_POST['boundary_notes'] ) );
 		}
 		if ( isset( $_POST['external_map_url'] ) ) {
-			$meta['external_map_url'] = esc_url_raw( wp_unslash( $_POST['external_map_url'] ) );
+			$input['external_map_url'] = esc_url_raw( wp_unslash( $_POST['external_map_url'] ) );
 		}
 		if ( isset( $_POST['notes'] ) ) {
-			$meta['notes'] = sanitize_textarea_field( wp_unslash( $_POST['notes'] ) );
+			$input['notes'] = sanitize_textarea_field( wp_unslash( $_POST['notes'] ) );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$study  = $study_id ? APOPST_Studies_Table::get( $study_id ) : null;
+		$result = self::save_place( $input, $study );
+		return is_wp_error( $result ) ? 'error' : 'place_saved';
+	}
+
+	/**
+	 * Add a place, or save an existing place's meta. THE single write path
+	 * for the place hierarchy, called by this screen's form handler and by
+	 * the Pro MCP write abilities.
+	 *
+	 * Supplying `place_id` edits that place; omitting it creates a new
+	 * hierarchy node (which needs `place`). Only the keys present in $input
+	 * are written, so an amendment of one field leaves the rest alone.
+	 *
+	 * @since  1.2
+	 * @param  array       $input place_id, place, place_type, parent_id,
+	 *                            boundary_notes, external_map_url, notes.
+	 * @param  object|null $study Study row.
+	 * @return int|WP_Error The place row id, or the reason it failed.
+	 */
+	public static function save_place( $input, $study ) {
+		$input = is_array( $input ) ? $input : array();
+		if ( ! $study || empty( $study->gedcom ) ) {
+			return new WP_Error( 'apopst_no_study', __( 'This site has no one-place study yet.', 'ap-one-place-studies' ) );
+		}
+
+		$place_id = isset( $input['place_id'] ) ? absint( $input['place_id'] ) : 0;
+
+		$meta = array();
+		foreach ( array( 'place_type', 'parent_id', 'boundary_notes', 'external_map_url', 'notes' ) as $field ) {
+			if ( array_key_exists( $field, $input ) ) {
+				$meta[ $field ] = $input[ $field ];
+			}
+		}
+		if ( isset( $meta['place_type'] ) ) {
+			$meta['place_type'] = sanitize_key( (string) $meta['place_type'] );
+		}
+		if ( isset( $meta['parent_id'] ) ) {
+			$meta['parent_id'] = absint( $meta['parent_id'] );
 		}
 
 		if ( $place_id ) {
 			$place = \AncestorPress\Core\Places_Table::get( $place_id );
 			if ( ! $place || $place->gedcom !== $study->gedcom ) {
-				return 'error';
+				return new WP_Error( 'apopst_not_found', __( 'No place with that id belongs to this study.', 'ap-one-place-studies' ) );
 			}
 		}
 
@@ -338,7 +380,7 @@ class APOPST_Admin_Places {
 		// hierarchy would loop (A > B > A) or leak across datasets.
 		if ( isset( $meta['parent_id'] ) && $meta['parent_id'] > 0 ) {
 			if ( ! self::valid_parent( $study->gedcom, $place_id, $meta['parent_id'] ) ) {
-				return 'error';
+				return new WP_Error( 'apopst_bad_parent', __( 'That parent place is not part of this study, or putting the place beneath it would make the hierarchy loop back on itself.', 'ap-one-place-studies' ) );
 			}
 		}
 
@@ -346,19 +388,18 @@ class APOPST_Admin_Places {
 			// A new hierarchy node is always a NEW row, even when a place
 			// elsewhere in the study carries the same label ("The Cottage"
 			// under two different streets are two places).
-			$name = isset( $_POST['place'] ) ? sanitize_text_field( wp_unslash( $_POST['place'] ) ) : '';
+			$name = isset( $input['place'] ) ? sanitize_text_field( (string) $input['place'] ) : '';
 			if ( '' === $name ) {
-				return 'error';
+				return new WP_Error( 'apopst_no_place_name', __( 'A new place needs a name.', 'ap-one-place-studies' ) );
 			}
 			$place_id = \AncestorPress\Core\Places_Table::insert_node( $study->gedcom, $name, isset( $meta['parent_id'] ) ? (int) $meta['parent_id'] : 0 );
 			if ( ! $place_id ) {
-				return 'error';
+				return new WP_Error( 'apopst_save_failed', __( 'The place could not be saved.', 'ap-one-place-studies' ) );
 			}
 		}
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		\AncestorPress\Core\Places_Table::update_meta( $place_id, $meta );
-		return 'place_saved';
+		return (int) $place_id;
 	}
 
 	/**
@@ -370,7 +411,7 @@ class APOPST_Admin_Places {
 	 * @param  int    $parent_id Proposed parent.
 	 * @return bool
 	 */
-	private static function valid_parent( $gedcom, $place_id, $parent_id ) {
+	public static function valid_parent( $gedcom, $place_id, $parent_id ) {
 		$parent = \AncestorPress\Core\Places_Table::get( $parent_id );
 		if ( ! $parent || $parent->gedcom !== $gedcom ) {
 			return false;
@@ -402,15 +443,35 @@ class APOPST_Admin_Places {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- capability + nonce verified by the calling admin-post handler.
 		$study_id = isset( $_POST['study_id'] ) ? absint( $_POST['study_id'] ) : 0;
 		$study    = $study_id ? APOPST_Studies_Table::get( $study_id ) : null;
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- an array of {string, place} rows; each element is validated and sanitised individually in the loop below before use.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- an array of {string, place} rows; each element is validated and sanitised individually by assign_places() before use.
 		$assign = isset( $_POST['assign'] ) && is_array( $_POST['assign'] ) ? wp_unslash( $_POST['assign'] ) : array();
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
-		if ( ! $study ) {
-			return 'error';
+
+		$done = self::assign_places( $assign, $study );
+		return $done ? 'places_assigned' : 'error';
+	}
+
+	/**
+	 * Bind verbatim place strings to hierarchy rows. THE single write path
+	 * for place assignment, shared with the Pro MCP write abilities.
+	 *
+	 * A row naming a place outside this study, or an empty string, is
+	 * skipped rather than failing the batch - the count returned says how
+	 * many were actually bound, so a caller can tell a partial run from a
+	 * complete one.
+	 *
+	 * @since  1.2
+	 * @param  array       $rows  List of { string, place } pairs.
+	 * @param  object|null $study Study row.
+	 * @return int Number of strings bound.
+	 */
+	public static function assign_places( $rows, $study ) {
+		if ( ! $study || empty( $study->gedcom ) ) {
+			return 0;
 		}
 
 		$done = 0;
-		foreach ( $assign as $row ) {
+		foreach ( (array) $rows as $row ) {
 			if ( ! is_array( $row ) || empty( $row['place'] ) || ! isset( $row['string'] ) ) {
 				continue;
 			}
@@ -423,6 +484,6 @@ class APOPST_Admin_Places {
 			\AncestorPress\Core\Occurrences_Table::assign_place( $study->gedcom, $string, $place_id );
 			++$done;
 		}
-		return $done ? 'places_assigned' : 'error';
+		return $done;
 	}
 }

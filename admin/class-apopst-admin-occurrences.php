@@ -368,15 +368,63 @@ class APOPST_Admin_Occurrences {
 	// ── Handlers (called from APOPST_Admin-registered admin-post actions) ──────
 
 	/**
-	 * Insert or update an occurrence via the core API.
+	 * The occurrence fields this screen accepts, all free text.
+	 *
+	 * Shared by the form reader and save_occurrence()'s input contract, so
+	 * the screen and the MCP write abilities can never drift apart over
+	 * which fields are editable.
+	 *
+	 * @since 1.2
+	 * @var string[]
+	 */
+	const INPUT_FIELDS = array(
+		'name_recorded',
+		'forenames',
+		'surname_recorded',
+		'name_std',
+		'recordtype',
+		'role',
+		'eventdate',
+		'recorddate',
+		'place_recorded',
+		'household_ref',
+		'age_recorded',
+		'occupation_recorded',
+		'relation_recorded',
+		'condition_recorded',
+		'birthplace_recorded',
+		'citetext',
+		'quay',
+		'note',
+	);
+
+	/**
+	 * Read the posted form and hand it to the single save path.
+	 *
+	 * This method owns the REQUEST only. Every rule about what a valid
+	 * occurrence is lives in save_occurrence(), which the MCP write
+	 * abilities also call - so a record added by the owner's AI gets the
+	 * identical validation, date analysis, record-set filing and
+	 * presave/saved filters as one typed into this screen. There is
+	 * deliberately no second write path.
 	 *
 	 * @return array { study_id: int, msg: string } redirect hints.
 	 */
 	public static function handle_save() {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- capability + nonce verified by the calling admin-post handler.
 		$study_id = isset( $_POST['study_id'] ) ? absint( $_POST['study_id'] ) : 0;
-		$occ_id   = isset( $_POST['occ_id'] ) ? absint( $_POST['occ_id'] ) : 0;
-		$study    = $study_id ? APOPST_Studies_Table::get( $study_id ) : null;
+		$input    = array( 'occ_id' => isset( $_POST['occ_id'] ) ? absint( $_POST['occ_id'] ) : 0 );
+		foreach ( self::INPUT_FIELDS as $field ) {
+			if ( isset( $_POST[ $field ] ) ) {
+				$input[ $field ] = sanitize_text_field( wp_unslash( $_POST[ $field ] ) );
+			}
+		}
+		// A checkbox absent from the post is an unticked box on this screen,
+		// so the flag is always sent - never left to the save path's default.
+		$input['private'] = empty( $_POST['private'] ) ? 0 : 1;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$study = $study_id ? APOPST_Studies_Table::get( $study_id ) : null;
 		if ( ! $study ) {
 			return array(
 				'study_id' => 0,
@@ -384,17 +432,48 @@ class APOPST_Admin_Occurrences {
 			);
 		}
 
-		$text = function ( $key ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by the calling handler.
-			return isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+		$result = self::save_occurrence( $input, $study );
+
+		return array(
+			'study_id' => $study_id,
+			// The screen reports one generic failure; save_occurrence()'s
+			// WP_Error carries the reason for callers that can show it.
+			'msg'      => is_wp_error( $result ) ? 'error' : $result['msg'],
+		);
+	}
+
+	/**
+	 * Insert or update an occurrence via the core API. THE single write path
+	 * for a hand-entered record, called by this screen's form handler and by
+	 * the Pro MCP write abilities.
+	 *
+	 * Supplying `occ_id` amends that record; omitting it creates a new one
+	 * filed under the dataset's manual record set. Only the keys present in
+	 * $input are read, so a caller amending one field need not resend the
+	 * rest - EXCEPT that a new record always needs `name_recorded`, and an
+	 * amendment rewrites every field from the values given (the screen posts
+	 * the whole form, which is what that behaviour is built for).
+	 *
+	 * @since  1.2
+	 * @param  array  $input Field => value, keys from INPUT_FIELDS plus
+	 *                       `occ_id` (int) and `private` (0|1).
+	 * @param  object $study Study row, already resolved by the caller.
+	 * @return array|WP_Error { msg, row_id, data, inserted } or the reason.
+	 */
+	public static function save_occurrence( $input, $study ) {
+		$input = is_array( $input ) ? $input : array();
+		if ( ! $study || empty( $study->gedcom ) ) {
+			return new WP_Error( 'apopst_no_study', __( 'This site has no one-place study yet.', 'ap-one-place-studies' ) );
+		}
+
+		$occ_id = isset( $input['occ_id'] ) ? absint( $input['occ_id'] ) : 0;
+		$text   = static function ( $key ) use ( $input ) {
+			return isset( $input[ $key ] ) ? sanitize_text_field( (string) $input[ $key ] ) : '';
 		};
 
 		$name_recorded = $text( 'name_recorded' );
 		if ( '' === $name_recorded ) {
-			return array(
-				'study_id' => $study_id,
-				'msg'      => 'error',
-			);
+			return new WP_Error( 'apopst_no_name', __( 'A record needs the name exactly as it is written in the source.', 'ap-one-place-studies' ) );
 		}
 
 		$forenames = $text( 'forenames' );
@@ -433,8 +512,7 @@ class APOPST_Admin_Occurrences {
 			'birthplace_recorded'  => $text( 'birthplace_recorded' ),
 			'citetext'             => $text( 'citetext' ),
 			'quay'                 => ( '' === $quay_raw ) ? null : max( 0, min( 3, (int) $quay_raw ) ),
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing
-			'private'              => empty( $_POST['private'] ) ? 0 : 1,
+			'private'              => empty( $input['private'] ) ? 0 : 1,
 			'note'                 => $text( 'note' ),
 			'metaphone'            => $name_std ? metaphone( $name_std ) : '',
 		);
@@ -443,28 +521,21 @@ class APOPST_Admin_Occurrences {
 			// Amending an existing record is a separate permission from
 			// submitting a new one (surface 'records_edit').
 			if ( ! current_user_can( APOPST_Admin::cap( 'records_edit' ) ) ) {
-				return array(
-					'study_id' => $study_id,
-					'msg'      => 'error',
-				);
+				return new WP_Error( 'apopst_cannot_edit', __( 'You do not have permission to amend an existing record in this study.', 'ap-one-place-studies' ) );
 			}
 			$existing = \AncestorPress\Core\Occurrences_Table::get( $occ_id );
 			if ( ! $existing || $existing->gedcom !== $study->gedcom ) {
-				return array(
-					'study_id' => $study_id,
-					'msg'      => 'error',
-				);
+				return new WP_Error( 'apopst_not_found', __( 'No record with that id belongs to this study.', 'ap-one-place-studies' ) );
 			}
-			$ok = \AncestorPress\Core\Occurrences_Table::update( $occ_id, $data );
+			$ok       = \AncestorPress\Core\Occurrences_Table::update( $occ_id, $data );
+			$inserted = false;
+			$row_id   = $occ_id;
 		} else {
 			// Hand-entered rows file under the dataset's manual record set. No
 			// set, no row: a record is never filed against a key to nothing.
 			$manual = \AncestorPress\Core\Record_Sets_Table::ensure_manual( $study->gedcom );
 			if ( false === $manual ) {
-				return array(
-					'study_id' => $study_id,
-					'msg'      => 'error',
-				);
+				return new WP_Error( 'apopst_no_record_set', __( 'The manual record set could not be prepared, so nothing was saved.', 'ap-one-place-studies' ) );
 			}
 			$data['gedcom']      = $study->gedcom;
 			$data['recordsetID'] = $manual;
@@ -483,6 +554,8 @@ class APOPST_Admin_Occurrences {
 
 			$ok = \AncestorPress\Core\Occurrences_Table::insert( $data );
 			self::set_sticky( $study->id, $data );
+			$inserted = true;
+			$row_id   = (int) $ok;
 			if ( false !== $ok ) {
 				\AncestorPress\Core\Record_Sets_Table::refresh_row_count( $study->gedcom, $data['recordsetID'] );
 
@@ -499,21 +572,18 @@ class APOPST_Admin_Occurrences {
 		}
 
 		if ( false === $ok ) {
-			return array(
-				'study_id' => $study_id,
-				'msg'      => 'error',
-			);
+			return new WP_Error( 'apopst_save_failed', __( 'The record could not be saved.', 'ap-one-place-studies' ) );
 		}
-
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		// Warn (not fail) when a non-empty date couldn't be indexed.
 		$date_warn = ( '' !== $eventdate && null === $data['eventdatetr'] )
 			|| ( '' !== $recorddate && null === $data['recorddatetr'] );
 
 		return array(
-			'study_id' => $study_id,
 			'msg'      => $date_warn ? 'occ_saved_date_warn' : 'occ_saved',
+			'row_id'   => $row_id,
+			'data'     => $data,
+			'inserted' => $inserted,
 		);
 	}
 

@@ -2,9 +2,9 @@
 Contributors: ancestorpress
 Tags: genealogy, family history, family tree, one place study, parish records
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.1.2
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,10 +52,14 @@ AP One-Place Studies is new. We have built it with care and with respect for the
 
 AP One-Place Studies is one of a small family of AncestorPress tools for publishing family history research. Each works on its own, and all are free on WordPress.org:
 
-* [AP Family Trees](https://wordpress.org/plugins/ap-family-trees/) - publish beautiful, interactive family trees: charts and member profiles on any page. Shares its data core with One-Place Studies, so the same database serves both.
+* [AP Family Trees](https://wordpress.org/plugins/ap-family-trees/) - publish beautiful, interactive family trees: charts and member profiles on any page. Shares its data core with One-Place Studies, so the same database serves both. Translated into 11 languages, including French, German and Spanish.
 * [AP One-Name Studies](https://wordpress.org/plugins/ap-one-name-studies/) - the same care applied to a surname study: one registered surname, its spellings, occurrence index, maps and public pages.
 * [AP Family Archive](https://wordpress.org/plugins/ap-family-archive/) - publish your family history as a complete website: a person page for every ancestor, family group pages, a surname index and full search.
 * [AP Family Research](https://wordpress.org/plugins/ap-family-research/) - the private workbench behind the published tree: capture certificates, photos and notes as artefacts, work your research questions, and log every search, including the ones that found nothing. Nothing it holds is ever published; a proven conclusion is promoted into the shared data core with its citations attached.
+
+= Free family history newsletter =
+
+Interested in genealogy? Our sister site, [Family History Zone](https://familyhistory.zone/subscribe/), has a free email newsletter with genealogy news, new record releases and research guides.
 
 ---
 
@@ -140,6 +144,15 @@ Terms: https://ancestorpress.com/terms/
 Privacy: https://ancestorpress.com/privacy-policy/
 
 == Changelog ==
+
+= 1.2 =
+* New (Pro): your own AI assistant can now read AND change your study directly, over the Model Context Protocol (MCP). Eleven tools: read the study summary, search records, browse the place hierarchy, read a household, read the surname index; and add, amend or delete a record, group surname spellings, add or edit a place, and tie recorded place wording to a place.
+* Every change an assistant makes goes through the very same save routine as the matching admin screen, so dates are analysed the same way, records file under the same record set, and a contributor's submission still lands in the editorial review queue.
+* New (Pro): an AI Assistant settings screen under AP One-Place Studies. It explains what the tools do, shows whether your WordPress can offer them and whether your MCP connector is actually serving them, and holds the privacy choice. An administrator notice appears the first time an assistant actually uses the study, saying what is hidden from it and where to change that; the choice and the notice are shared across every AncestorPress plugin on the site, so you are asked once.
+* Privacy: by default an assistant sees exactly what a visitor to your public pages sees - private records, people inside your living-person window and anyone marked living are withheld, and a household with a withheld member is withheld whole rather than shown with somebody quietly missing. A site-wide switch lets an administrator change that deliberately, and then only for an assistant signed in as an administrator.
+* Deleting a record is permanent and is labelled as such, and most assistants ask before using a tool marked that way.
+* Site Health now reports whether the abilities are registered AND whether your MCP connector has actually been told to serve them - registering one does not by itself expose it.
+* Every answer says where it came from, and tells apart "there is nothing to find" from "this could not be looked up", so an assistant can never read a gap as a zero.
 
 = 1.1.2 =
 * Housekeeping: tidied the notes bundled with the Freemius SDK. No change to how the plugin works.

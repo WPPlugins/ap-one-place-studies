@@ -11,7 +11,7 @@
  * Plugin Name:       AP One-Place Studies
  * Plugin URI:        https://ancestorpress.com/ap-one-place-studies-wordpress-plugin/
  * Description:       Publish, analyse and preserve your one-place study on your own WordPress site: a searchable occurrence index, place and household pages, CSV import and full export - your data in your own database.
- * Version:           1.1.2
+ * Version:           1.2
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            AncestorPress
@@ -29,7 +29,7 @@ if ( !defined( 'ABSPATH' ) ) {
 /**
  * Current plugin version.
  */
-define( 'APOPST_VERSION', '1.1.2' );
+define( 'APOPST_VERSION', '1.2' );
 /**
  * Plugin directory path and URL constants.
  */
@@ -170,6 +170,8 @@ if ( function_exists( 'apopst_fs' ) ) {
  * @return void
  */
 function apopst_fs_uninstall_cleanup() {
+    // The review prompt's first-seen record and this plugin's own stored answers.
+    APOPST_Review_Prompt_Boot::uninstall();
     global $wpdb;
     $opted_in = get_option( 'apopst_delete_data_on_uninstall' );
     // Remove every option this plugin created, matched by prefix rather than
@@ -256,6 +258,13 @@ require_once APOPST_PATH . 'includes/class-apopst-activator.php';
 // takes part in the module's newest-wins negotiation at plugins_loaded.
 require_once APOPST_PATH . 'includes/class-apopst-support-copilot-boot.php';
 APOPST_Support_Copilot_Boot::register();
+// WordPress.org review prompt (the shared BWD module, vendored in
+// includes/review-prompt/), in both editions and identical in each, required here
+// at file scope so it takes part in the module's newest-wins negotiation at
+// plugins_loaded. It asks once the user has had a real success, and every answer
+// is stored, so a dismissed ask never comes back.
+require_once APOPST_PATH . 'includes/class-apopst-review-prompt-boot.php';
+APOPST_Review_Prompt_Boot::register();
 /**
  * Run database table creation/update check on every admin load.
  *
